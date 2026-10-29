@@ -1,0 +1,2 @@
+point,ha_entity,object_type,instance,object_name,units,cov_increment
+Boiler flow temperature,sensor.boiler_flow_temperature,analog-input,1,Plant.Boiler.FlowTemp,degrees-Celsius,0.2
