@@ -17,6 +17,66 @@
 
 ---
 
+## Status at a glance
+
+| Item | Status |
+|---|---|
+| Object map (types, instances, units, COV increments, naming) | 📐 Drafted ([doc 01](docs/01-object-map.md)) |
+| Architecture (read-only server in a container) | 📐 Drafted ([doc 02](docs/02-architecture.md)) |
+| Test plan (discovery, ReadProperty, COV, stale data) | 📐 Drafted ([doc 03](docs/03-tests.md)) |
+| BACnet/IP client experience (YABE) | ✅ From the [BACnet/IP explorer](https://github.com/the-control-cabinet/bacnet-ip-network-explorer) lab |
+| Source points in HA (flow/return, pressure, RAMSES-II zones) | ✅ Live |
+| Stack chosen, phase 1 server running | ⏳ To do |
+
+## Why expose the plant as a BACnet device
+
+BACnet/IP is how most commercial BMS head ends talk to controllers. Publishing the house's plant points as a proper BACnet device (with object types, units, status flags and change-of-value reporting) means any BMS tool (YABE, a Trend controller, a Niagara station) can read the plant as if it were a third-party controller. It's the integration engineer's job seen from the device side.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    HA["Home Assistant<br/>(plant + zone entities)"] -->|"websocket / REST,<br/>read-only token"| SRV["BACnet/IP server<br/>(container on the HA host)"]
+    SRV -->|"BACnet/IP, UDP 47808<br/>local network only"| CL["Clients: YABE · Trend · Niagara"]
+```
+
+- **Read-only in phase 1:** no writable objects, so nothing a BMS client does can command the plant.
+- **Local only:** never exposed outside the house network.
+- **Device object:** a unique device instance, vendor name "The Control Cabinet", a model name.
+
+## Object map (phase 1-2)
+
+| Point | Source | Object | Instance | Units | COV increment |
+|---|---|---|---|---|---|
+| Boiler flow temperature | Plant-monitoring NTC | Analog Input | 1 | degrees-Celsius | 0.2 |
+| Boiler return temperature | Plant-monitoring NTC | Analog Input | 2 | degrees-Celsius | 0.2 |
+| System pressure | Transducer | Analog Input | 3 | bars | 0.02 |
+| Boiler current | CT clamp | Analog Input | 4 | amperes | 0.05 |
+| Boiler demand | Opto input | Binary Input | 1 | | on change |
+| Radiator / UFH / cylinder demands | Opto inputs | Binary Input | 2-5 | | on change |
+| Boiler state | Derived state | Multi-state Input | 1 | | on change |
+| Zone temperatures ×18 | RAMSES-II | Analog Input | 101-118 | degrees-Celsius | 0.1 |
+
+**Naming:** `Plant.Boiler.FlowTemp`, `Plant.Boiler.Demand`, `Zone.<Zone>.Temp`, generated from the [semantic tag map](https://github.com/the-control-cabinet/haystack-semantic-tagging).
+
+**Stale data:** when the HA entity is unavailable or older than 10 minutes, the object reports `Status_Flags: fault` and `Reliability: no-sensor`, rather than a frozen last value. (A lesson the house learned the hard way: a gateway that kept saying "online" while sending nothing.)
+
+## Tests
+
+| Test | Pass when |
+|---|---|
+| Who-Is / I-Am | YABE discovers the device |
+| ReadProperty | Every object's Present_Value, Units and Status_Flags read correctly |
+| COV subscription | Updates arrive when values change by more than the increment |
+| Stale source | Status_Flags shows fault within 10 min of the source going unavailable |
+| Third-party client | A Trend IQ411 or Niagara station reads a point |
+
+## Phases
+
+1. **Phase 1:** ten plant points, read-only, tested with YABE.
+2. **Phase 2:** the 18 zones and COV.
+3. **Phase 3:** read by the Trend IQ411 or a Niagara demo.
+
 ## Documents
 
 | Doc | Contents |
