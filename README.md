@@ -75,7 +75,7 @@ flowchart LR
 
 1. **Phase 1:** ten plant points, read-only, tested with YABE.
 2. **Phase 2:** the 18 zones and COV.
-3. **Phase 3:** read by the Trend IQ411 or a Niagara demo.
+3. **Phase 3:** read by other BACnet clients: Home Assistant's BACnet integration (as a second client after YABE), the Trend IQ411 if its firmware supports BACnet/IP, and Niagara (software access through the Niagara 4 TCP course).
 
 ## Documents
 
@@ -89,7 +89,7 @@ flowchart LR
 - [ ] Choose the BACnet stack and hosting (container on the HA host)
 - [ ] Phase 1: 10 plant points, read-only, YABE tests
 - [ ] Phase 2: zones and COV
-- [ ] Phase 3: read by the Trend IQ411 / Niagara demo
+- [ ] Phase 3: read by HA's BACnet integration, the Trend IQ411 (if BACnet/IP) and Niagara (via the TCP)
 
 ## Skills demonstrated (as built)
 | Skill | Evidence |
