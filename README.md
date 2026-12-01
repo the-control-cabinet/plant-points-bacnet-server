@@ -1,9 +1,8 @@
-# Plant Points as a BACnet/IP Device: Exposing Home Assistant Data to BMS Clients (Design Stage)
-
+# Plant Points as a BACnet/IP Device: Exposing Home Assistant Data to BMS Clients
 **Turning the heating plant's points list into a BACnet/IP object map: a small BACnet server publishes Home Assistant entities (temperatures, pressures, demands, boiler state) as BACnet Analog/Binary Input and Value objects with engineering units, status flags and COV, so any BMS client (YABE, a Trend controller, a Niagara supervisor) can read them. This is the integration job BMS engineers do every day: map a points schedule to a protocol.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-The%20Control%20Cabinet-red?logo=youtube)](https://www.youtube.com/channel/UC5Cupmz7vlfcodpCX7k8iuQ)
-[![Portfolio](https://img.shields.io/badge/Portfolio-the--control--cabinet-24292f?logo=github)](https://github.com/the-control-cabinet/the-control-cabinet)
+[![Portfolio](https://img.shields.io/badge/Portfolio-the--control--cabinet-24292f?logo=github)](https://github.com/the-control-cabinet)
 ![Domain](https://img.shields.io/badge/BMS-BACnet%20integration-blue)
 ![Status](https://img.shields.io/badge/Status-Design%20stage-yellow)
 
